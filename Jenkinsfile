@@ -4,7 +4,6 @@ pipeline {
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')  // Jenkins credentials ID
         DOCKER_IMAGE = "andrewstructo/cicd-app"
-        KUBECONFIG_CREDENTIALS = credentials('kubeconfig') // Store kubeconfig as secret in Jenkins
     }
 
     stages {
@@ -33,23 +32,11 @@ pipeline {
                 }
             }
         }
-
-        stage('Deploy to Kubernetes') {
-            steps {
-                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG_FILE')]) {
-                    sh '''
-                        export KUBECONFIG=$KUBECONFIG_FILE
-                        kubectl set image deployment/cicd-app cicd-app=${DOCKER_IMAGE}:${BUILD_NUMBER} --record
-                        kubectl rollout status deployment/cicd-app
-                    '''
-                }
-            }
-        }
     }
 
     post {
         success {
-            echo "✅ Deployment successful!"
+            echo "✅ Docker image built and pushed successfully!"
         }
         failure {
             echo "❌ Pipeline failed!"
